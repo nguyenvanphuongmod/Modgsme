@@ -1,0 +1,2423 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>PHONGIOS — FF MENU</title>
+<style>
+/* ============================================================
+   PHONGIOS FF MENU — STYLE SHEET
+   admin: phongios
+   ============================================================ */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #05070c;
+    font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+    color: #e8eef7;
+}
+
+#stage {
+    position: fixed;
+    inset: 0;
+    background:
+        radial-gradient(circle at 20% 15%, rgba(0, 180, 255, 0.16), transparent 42%),
+        radial-gradient(circle at 82% 78%, rgba(255, 0, 140, 0.14), transparent 46%),
+        radial-gradient(circle at 50% 50%, #0a1020 0%, #05070c 100%);
+    overflow: hidden;
+}
+
+/* grid backdrop */
+#stage::before {
+    content: '';
+    position: absolute;
+    inset: -50%;
+    background-image:
+        linear-gradient(rgba(0, 220, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 220, 255, 0.05) 1px, transparent 1px);
+    background-size: 42px 42px;
+    animation: gridDrift 22s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes gridDrift {
+    0%   { transform: translate(0, 0) rotate(0deg); }
+    100% { transform: translate(42px, 42px) rotate(0deg); }
+}
+
+/* ============================================================
+   TOP BAR — title + admin + clock
+   ============================================================ */
+#topbar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 62px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    background: linear-gradient(180deg, rgba(8, 14, 28, 0.96), rgba(8, 14, 28, 0.78));
+    border-bottom: 1px solid rgba(0, 220, 255, 0.24);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 40;
+}
+
+#brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+#brandMark {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #00e5ff, #ff2a8a);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 15px;
+    color: #05070c;
+    box-shadow: 0 0 18px rgba(0, 229, 255, 0.55);
+    animation: pulseMark 2.4s ease-in-out infinite;
+}
+
+@keyframes pulseMark {
+    0%, 100% { box-shadow: 0 0 18px rgba(0, 229, 255, 0.55); }
+    50%      { box-shadow: 0 0 32px rgba(255, 42, 138, 0.75); }
+}
+
+#brandText {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.05;
+}
+
+#brandTitle {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    background: linear-gradient(90deg, #00e5ff, #ff2a8a);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+#brandSub {
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: #7f8aa3;
+}
+
+/* admin tag */
+#adminTag {
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    color: #ffb347;
+    text-shadow: 0 0 6px rgba(255, 179, 71, 0.6);
+    padding: 1px 5px;
+    border: 1px solid rgba(255, 179, 71, 0.5);
+    border-radius: 4px;
+    margin-left: 6px;
+    animation: adminGlow 3s ease-in-out infinite;
+}
+
+@keyframes adminGlow {
+    0%, 100% { opacity: 0.75; }
+    50%      { opacity: 1; }
+}
+
+/* clock */
+#clockBox {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    line-height: 1.1;
+}
+
+#clockTime {
+    font-family: 'Courier New', monospace;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #00e5ff;
+    text-shadow: 0 0 10px rgba(0, 229, 255, 0.6);
+}
+
+#clockDate {
+    font-family: 'Courier New', monospace;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    color: #7f8aa3;
+}
+
+/* ============================================================
+   MENU CONTAINER
+   ============================================================ */
+#menu {
+    position: absolute;
+    top: 62px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 12px 12px 90px 12px;
+    scrollbar-width: thin;
+    scrollbar-color: #00e5ff40 transparent;
+}
+
+#menu::-webkit-scrollbar {
+    width: 4px;
+}
+
+#menu::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #00e5ff, #ff2a8a);
+    border-radius: 4px;
+}
+
+/* ============================================================
+   CATEGORY TABS
+   ============================================================ */
+#tabRow {
+    position: absolute;
+    top: 62px;
+    left: 0;
+    right: 0;
+    height: 42px;
+    display: flex;
+    gap: 6px;
+    padding: 6px 12px;
+    background: rgba(8, 14, 28, 0.85);
+    border-bottom: 1px solid rgba(0, 220, 255, 0.18);
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    z-index: 30;
+}
+
+#tabRow::-webkit-scrollbar { display: none; }
+
+.tab {
+    flex-shrink: 0;
+    padding: 6px 14px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: #7f8aa3;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(0, 220, 255, 0.2);
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+}
+
+.tab.active {
+    color: #05070c;
+    background: linear-gradient(90deg, #00e5ff, #ff2a8a);
+    border-color: transparent;
+    box-shadow: 0 0 14px rgba(0, 229, 255, 0.5);
+}
+
+.tab:active {
+    transform: scale(0.95);
+}
+
+/* adjust menu top to account for tabs */
+#menu {
+    top: 104px;
+}
+
+/* ============================================================
+   SECTION
+   ============================================================ */
+.section {
+    margin-bottom: 14px;
+    border-radius: 11px;
+    background: rgba(12, 20, 38, 0.72);
+    border: 1px solid rgba(0, 220, 255, 0.16);
+    overflow: hidden;
+}
+
+.sectionHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    background: linear-gradient(90deg, rgba(0, 229, 255, 0.12), rgba(255, 42, 138, 0.08));
+    border-bottom: 1px solid rgba(0, 220, 255, 0.14);
+    cursor: pointer;
+}
+
+.sectionTitle {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    color: #00e5ff;
+    text-shadow: 0 0 6px rgba(0, 229, 255, 0.4);
+}
+
+.sectionArrow {
+    font-size: 10px;
+    color: #7f8aa3;
+    transition: transform 0.22s ease;
+}
+
+.section.collapsed .sectionArrow {
+    transform: rotate(-90deg);
+}
+
+.sectionBody {
+    padding: 4px 0;
+    transition: max-height 0.28s ease, opacity 0.22s ease;
+    max-height: 4000px;
+    opacity: 1;
+}
+
+.section.collapsed .sectionBody {
+    max-height: 0;
+    opacity: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+/* ============================================================
+   TOGGLE ROW
+   ============================================================ */
+.row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    transition: background 0.15s ease;
+}
+
+.row:last-child {
+    border-bottom: none;
+}
+
+.row:active {
+    background: rgba(0, 229, 255, 0.06);
+}
+
+.rowLeft {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+    padding-right: 10px;
+}
+
+.rowLabel {
+    font-size: 11px;
+    font-weight: 700;
+    color: #e8eef7;
+    letter-spacing: 0.4px;
+}
+
+.rowHint {
+    font-size: 8px;
+    font-weight: 500;
+    color: #6b7890;
+    letter-spacing: 0.3px;
+    line-height: 1.3;
+}
+
+/* toggle switch */
+.switch {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(0, 220, 255, 0.22);
+    border-radius: 24px;
+    cursor: pointer;
+    transition: all 0.22s ease;
+}
+
+.slider::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    background: #7f8aa3;
+    border-radius: 50%;
+    transition: all 0.22s cubic-bezier(0.4, 0.0, 0.2, 1);
+}
+
+.switch input:checked + .slider {
+    background: linear-gradient(90deg, #00e5ff, #ff2a8a);
+    border-color: transparent;
+    box-shadow: 0 0 14px rgba(0, 229, 255, 0.55);
+}
+
+.switch input:checked + .slider::before {
+    transform: translateX(20px);
+    background: #ffffff;
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
+}
+
+/* slider row */
+.rangeRow {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.rangeHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.rangeValue {
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: #00e5ff;
+    text-shadow: 0 0 6px rgba(0, 229, 255, 0.5);
+}
+
+input[type=range] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 5px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 5px;
+    outline: none;
+}
+
+input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #00e5ff, #ff2a8a);
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.7);
+    border: 2px solid #ffffff;
+}
+
+input[type=range]::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #00e5ff, #ff2a8a);
+    cursor: pointer;
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.7);
+}
+
+/* select row */
+.selectRow {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.selectRow select {
+    background: rgba(0, 220, 255, 0.08);
+    border: 1px solid rgba(0, 220, 255, 0.28);
+    border-radius: 7px;
+    color: #e8eef7;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 8px 10px;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image:
+        linear-gradient(45deg, transparent 50%, #00e5ff 50%),
+        linear-gradient(135deg, #00e5ff 50%, transparent 50%);
+    background-position:
+        calc(100% - 15px) 50%,
+        calc(100% - 10px) 50%;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+    cursor: pointer;
+}
+
+/* ============================================================
+   TOAST NOTIFICATION
+   ============================================================ */
+#toastWrap {
+    position: absolute;
+    top: 112px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: center;
+    z-index: 80;
+    pointer-events: none;
+    width: 92%;
+    max-width: 420px;
+}
+
+.toast {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-align: center;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    animation: toastIn 0.3s cubic-bezier(0.4, 0, 0.2, 1), toastOut 0.3s ease 2.2s forwards;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.6);
+}
+
+.toast.on {
+    background: linear-gradient(90deg, rgba(0, 229, 255, 0.92), rgba(0, 180, 255, 0.92));
+    color: #05070c;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    text-shadow: 0 0 4px rgba(255, 255, 255, 0.6);
+}
+
+.toast.off {
+    background: linear-gradient(90deg, rgba(120, 130, 150, 0.92), rgba(90, 100, 120, 0.92));
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.toast.err {
+    background: linear-gradient(90deg, rgba(255, 42, 138, 0.95), rgba(200, 0, 100, 0.95));
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.toast.warn {
+    background: linear-gradient(90deg, rgba(255, 179, 71, 0.95), rgba(255, 140, 30, 0.95));
+    color: #05070c;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+@keyframes toastIn {
+    from { opacity: 0; transform: translateY(-14px) scale(0.94); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes toastOut {
+    to { opacity: 0; transform: translateY(-10px) scale(0.96); }
+}
+
+/* ============================================================
+   BOTTOM BAR — status + fps
+   ============================================================ */
+#bottombar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    background: linear-gradient(0deg, rgba(8, 14, 28, 0.96), rgba(8, 14, 28, 0.72));
+    border-top: 1px solid rgba(0, 220, 255, 0.24);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 40;
+}
+
+#statusText {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    color: #00e5ff;
+    text-shadow: 0 0 6px rgba(0, 229, 255, 0.5);
+}
+
+#fpsText {
+    font-family: 'Courier New', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #ffb347;
+    text-shadow: 0 0 6px rgba(255, 179, 71, 0.5);
+}
+
+/* ============================================================
+   FLOATING ACTION
+   ============================================================ */
+#fab {
+    position: absolute;
+    bottom: 52px;
+    right: 14px;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #00e5ff, #ff2a8a);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    color: #05070c;
+    box-shadow: 0 6px 22px rgba(0, 229, 255, 0.55);
+    cursor: pointer;
+    z-index: 50;
+    transition: transform 0.15s ease;
+}
+
+#fab:active {
+    transform: scale(0.9);
+}
+
+/* ============================================================
+   ADMIN WATERMARK
+   ============================================================ */
+#watermark {
+    position: absolute;
+    bottom: 46px;
+    left: 14px;
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: 1.6px;
+    color: rgba(255, 179, 71, 0.4);
+    pointer-events: none;
+    z-index: 20;
+}
+
+/* ============================================================
+   CLOCK TICK ANIMATION
+   ============================================================ */
+@keyframes clockTick {
+    0%   { opacity: 1; }
+    50%  { opacity: 0.7; }
+    100% { opacity: 1; }
+}
+</style>
+</head>
+<body>
+
+<div id="stage">
+
+    <!-- ========== TOP BAR ========== -->
+    <div id="topbar">
+        <div id="brand">
+            <div id="brandMark">P</div>
+            <div id="brandText">
+                <div id="brandTitle">PHONGIOS</div>
+                <div id="brandSub">FF MENU <span id="adminTag">ADMIN</span></div>
+            </div>
+        </div>
+        <div id="clockBox">
+            <div id="clockTime">00:00:00</div>
+            <div id="clockDate">--/--/----</div>
+        </div>
+    </div>
+
+    <!-- ========== TABS ========== -->
+    <div id="tabRow">
+        <div class="tab active" data-tab="aim">AIM</div>
+        <div class="tab" data-tab="visual">VISUAL</div>
+        <div class="tab" data-tab="dpi">DPI</div>
+        <div class="tab" data-tab="movement">MOVE</div>
+        <div class="tab" data-tab="trigger">TRIGGER</div>
+        <div class="tab" data-tab="misc">MISC</div>
+        <div class="tab" data-tab="system">SYSTEM</div>
+    </div>
+
+    <!-- ========== TOASTS ========== -->
+    <div id="toastWrap"></div>
+
+    <!-- ========== MENU ========== -->
+    <div id="menu">
+
+        <!-- ========== TAB: AIM ========== -->
+        <div class="tab-content" data-tab="aim">
+
+            <div class="section" data-section="aim-core">
+                <div class="sectionHeader">
+                    <div class="sectionTitle">AIM CORE</div>
+                    <div class="sectionArrow">▼</div>
+                </div>
+                <div class="sectionBody">
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">AIMLOCK</div>
+                            <div class="rowHint">Khóa tâm vào mục tiêu gần nhất</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="aimlock">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">AIM ASSIST</div>
+                            <div class="rowHint">Hỗ trợ kéo tâm mượt</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="aimassist" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">HEAD PRIORITY</div>
+                            <div class="rowHint">Ưu tiên nhắm đầu</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="headPriority" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">NEAREST ENEMY</div>
+                            <div class="rowHint">Chọn địch gần nhất</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="nearestEnemy" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">VISIBLE CHECK</div>
+                            <div class="rowHint">Chỉ khóa mục tiêu thấy được</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="visibleCheck" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">KNOCKED CHECK</div>
+                            <div class="rowHint">Bỏ qua mục tiêu bị hạ</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="knockedCheck" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section" data-section="aim-tuning">
+                <div class="sectionHeader">
+                    <div class="sectionTitle">AIM TUNING</div>
+                    <div class="sectionArrow">▼</div>
+                </div>
+                <div class="sectionBody">
+                    <div class="rangeRow">
+                        <div class="rangeHeader">
+                            <div class="rowLabel">AIM SMOOTH</div>
+                            <div class="rangeValue" id="aimSmoothVal">0.88</div>
+                        </div>
+                        <input type="range" id="aimSmooth" min="0.10" max="1.00" step="0.01" value="0.88">
+                    </div>
+                    <div class="rangeRow">
+                        <div class="rangeHeader">
+                            <div class="rowLabel">AIM STRENGTH</div>
+                            <div class="rangeValue" id="aimStrengthVal">0.90</div>
+                        </div>
+                        <input type="range" id="aimStrength" min="0.00" max="1.00" step="0.01" value="0.90">
+                    </div>
+                    <div class="rangeRow">
+                        <div class="rangeHeader">
+                            <div class="rowLabel">AIM SPEED</div>
+                            <div class="rangeValue" id="aimSpeedVal">0.75</div>
+                        </div>
+                        <input type="range" id="aimSpeed" min="0.10" max="1.00" step="0.01" value="0.75">
+                    </div>
+                    <div class="rangeRow">
+                        <div class="rangeHeader">
+                            <div class="rowLabel">AIM OFFSET Y</div>
+                            <div class="rangeValue" id="aimOffsetYVal">-10</div>
+                        </div>
+                        <input type="range" id="aimOffsetY" min="-60" max="60" step="1" value="-10">
+                    </div>
+                    <div class="rangeRow">
+                        <div class="rangeHeader">
+                            <div class="rowLabel">FOV RADIUS</div>
+                            <div class="rangeValue" id="fovRadiusVal">200</div>
+                        </div>
+                        <input type="range" id="fovRadius" min="40" max="400" step="5" value="200">
+                    </div>
+                    <div class="rangeRow">
+                        <div class="rangeHeader">
+                            <div class="rowLabel">MAX SNAP DISTANCE</div>
+                            <div class="rangeValue" id="maxSnapVal">380</div>
+                        </div>
+                        <input type="range" id="maxSnap" min="100" max="800" step="10" value="380">
+                    </div>
+                    <div class="rangeRow">
+                        <div class="rangeHeader">
+                            <div class="rowLabel">SCAN RADIUS</div>
+                            <div class="rangeValue" id="scanRadiusVal">250</div>
+                        </div>
+                        <input type="range" id="scanRadius" min="50" max="500" step="10" value="250">
+                    </div>
+                    <div class="rangeRow">
+                        <div class="rangeHeader">
+                            <div class="rowLabel">SCAN STEP</div>
+                            <div class="rangeValue" id="scanStepVal">3</div>
+                        </div>
+                        <input type="range" id="scanStep" min="1" max="8" step="1" value="3">
+                    </div>
+                </div>
+            </div>
+
+            <div class="section" data-section="aim-advanced">
+                <div class="sectionHeader">
+                    <div class="sectionTitle">AIM ADVANCED</div>
+                    <div class="sectionArrow">▼</div>
+                </div>
+                <div class="sectionBody">
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">PREDICTION</div>
+                            <div class="rowHint">Dự đoán hướng di chuyển</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="prediction" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="rangeRow">
+                        <div class="rangeHeader">
+                            <div class="rowLabel">PREDICTION FACTOR</div>
+                            <div class="rangeValue" id="predictionFactorVal">0.62</div>
+                        </div>
+                        <input type="range" id="predictionFactor" min="0.00" max="1.00" step="0.01" value="0.62">
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">KALMAN FILTER</div>
+                            <div class="rowHint">Lọc nhiễu Kalman</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="kalmanFilter" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">RANDOM BONE</div>
+                            <div class="rowHint">Nhắm ngẫu nhiên bộ phận</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="randomBone" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="rangeRow">
+                        <div class="rangeHeader">
+                            <div class="rowLabel">RANDOM BONE RANGE</div>
+                            <div class="rangeValue" id="randomBoneRangeVal">2</div>
+                        </div>
+                        <input type="range" id="randomBoneRange" min="1" max="10" step="1" value="2">
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">HUMAN MODE</div>
+                            <div class="rowHint">Mô phỏng chuyển động người</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="humanMode" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">AUTO ACTIVATE</div>
+                            <div class="rowHint">Tự bật khi vào trận</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="autoActivate" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section" data-section="aim-bone">
+                <div class="sectionHeader">
+                    <div class="sectionTitle">AIM BONE</div>
+                    <div class="sectionArrow">▼</div>
+                </div>
+                <div class="sectionBody">
+                    <div class="selectRow">
+                        <div class="rowLabel">TARGET BONE</div>
+                        <select id="aimBone">
+                            <option value="head" selected>HEAD</option>
+                            <option value="neck">NECK</option>
+                            <option value="chest">CHEST</option>
+                            <option value="stomach">STOMACH</option>
+                            <option value="pelvis">PELVIS</option>
+                            <option value="leftArm">LEFT ARM</option>
+                            <option value="rightArm">RIGHT ARM</option>
+                            <option value="leftLeg">LEFT LEG</option>
+                            <option value="rightLeg">RIGHT LEG</option>
+                        </select>
+                    </div>
+                    <div class="selectRow">
+                        <div class="rowLabel">PREDICTION MODE</div>
+                        <select id="predictionMode">
+                            <option value="kalman" selected>KALMAN</option>
+                            <option value="linear">LINEAR</option>
+                            <option value="velocity">VELOCITY</option>
+                            <option value="none">NONE</option>
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">DRAW FOV</div>
+                            <div class="rowHint">Hiển thị vòng FOV</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="drawFov">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">DRAW CROSSHAIR</div>
+                            <div class="rowHint">Hiển thị tâm ngắm</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="drawCrosshair">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ========== TAB: VISUAL ========== -->
+        <div class="tab-content" data-tab="visual" style="display:none;">
+
+            <div class="section" data-section="esp-core">
+                <div class="sectionHeader">
+                    <div class="sectionTitle">ESP CORE</div>
+                    <div class="sectionArrow">▼</div>
+                </div>
+                <div class="sectionBody">
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">ESP BOX</div>
+                            <div class="rowHint">Khung bao mục tiêu</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="espBox">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">ESP LINE</div>
+                            <div class="rowHint">Đường chỉ tới mục tiêu</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="espLine">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">ESP HEALTH</div>
+                            <div class="rowHint">Thanh máu mục tiêu</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="espHealth">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">ESP NAME</div>
+                            <div class="rowHint">Hiển thị tên mục tiêu</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="espName">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">ESP DISTANCE</div>
+                            <div class="rowHint">Hiển thị khoảng cách</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="espDistance">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">ESP SKELETON</div>
+                            <div class="rowHint">Xương mục tiêu</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="espSkeleton">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">ESP HEAD CIRCLE</div>
+                            <div class="rowHint">Vòng tròn quanh đầu</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="espHeadCircle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section" data-section="visual-fx">
+                <div class="sectionHeader">
+                    <div class="sectionTitle">VISUAL FX</div>
+                    <div class="sectionArrow">▼</div>
+                </div>
+                <div class="sectionBody">
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">NO RECOIL</div>
+                            <div class="rowHint">Không giật khi bắn</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="noRecoil">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">NO SPREAD</div>
+                            <div class="rowHint">Không tản đạn</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="noSpread">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">NO FLASH</div>
+                            <div class="rowHint">Tắt chớp sáng</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="noFlash">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">NO SHAKE</div>
+                            <div class="rowHint">Tắt rung màn hình</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="noShake">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">BRIGHT ENEMY</div>
+                            <div class="rowHint">Làm sáng địch</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="brightEnemy">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">WALL HACK</div>
+                            <div class="rowHint">Hiển thị địch sau tường</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="wallHack">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">WIREFRAME</div>
+                            <div class="rowHint">Chế độ khung dây</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="wireframe">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section" data-section="visual-color">
+                <div class="sectionHeader">
+                    <div class="sectionTitle">VISUAL COLOR</div>
+                    <div class="sectionArrow">▼</div>
+                </div>
+                <div class="sectionBody">
+                    <div class="selectRow">
+                        <div class="rowLabel">ESP COLOR</div>
+                        <select id="espColor">
+                            <option value="cyan" selected>CYAN</option>
+                            <option value="red">RED</option>
+                            <option value="green">GREEN</option>
+                            <option value="yellow">YELLOW</option>
+                            <option value="magenta">MAGENTA</option>
+                            <option value="white">WHITE</option>
+                        </select>
+                    </div>
+                    <div class="rangeRow">
+                        <div class="rangeHeader">
+                            <div class="rowLabel">ESP OPACITY</div>
+                            <div class="rangeValue" id="espOpacityVal">0.85</div>
+                        </div>
+                        <input type="range" id="espOpacity" min="0.10" max="1.00" step="0.01" value="0.85">
+                    </div>
+                    <div class="rangeRow">
+                        <div class="rangeHeader">
+                            <div class="rowLabel">ESP THICKNESS</div>
+                            <div class="rangeValue" id="espThicknessVal">2</div>
+                        </div>
+                        <input type="range" id="espThickness" min="1" max="6" step="1" value="2">
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ========== TAB: DPI ========== -->
+        <div class="tab-content" data-tab="dpi" style="display:none;">
+
+            <div class="section" data-section="dpi-core">
+                <div class="sectionHeader">
+                    <div class="sectionTitle">DPI CORE</div>
+                    <div class="sectionArrow">▼</div>
+                </div>
+                <div class="sectionBody">
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">DPI SUPPORT</div>
+                            <div class="rowHint">Bật hỗ trợ DPI</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="dpiSupport" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">ANTI SHAKE</div>
+                            <div class="rowHint">Giảm rung tâm</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="antiShake" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="rangeRow">
+                        <div class="rangeHeader">
+                            <div class="rowLabel">ANTI SHAKE</div>
+                            <div class="rangeValue" id="antiShakeVal">0.96</div>
+                        </div>
+                        <input type="range" id="antiShake" min="0.00" max="1.00" step="0.01" value="0.96">
+                    </div>
+                    <div class="rangeRow">
+                        <div class="rangeHeader">
+                            <div class="rowLabel">RECOIL REDUCTION</div>
+                            <div class="rangeValue" id="recoilReductionVal">0.90</div>
+                        </div>
+                        <input type="range" id="recoilReduction" min="0.00" max="1.00" step="0.01" value="0.90">
+                    </div>
+                    <div class="rangeRow">
+                        <div class="rangeHeader">
+                            <div class="rowLabel">VERTICAL PULL</div>
+                            <div class="rangeValue" id="verticalPullVal">0.32</div>
+                        </div>
+                        <input type="range" id="verticalPull" min="0.00" max="1.00" step="0.01" value="0.32">
+                    </div>
+                </div>
+            </div>
+
+            <div class="section" data-section="dpi-advanced">
+                <div class="sectionHeader">
+                    <div class="sectionTitle">DPI ADVANCED</div>
+                    <div class="sectionArrow">▼</div>
+                </div>
+                <div class="sectionBody">
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">TOUCH EMULATION</div>
+                            <div class="rowHint">Mô phỏng chạm</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="touchEmulation" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">GYRO ASSIST</div>
+                            <div class="rowHint">Hỗ trợ con quay</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="gyroAssist" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">DOUBLE TAP ACTIVATE</div>
+                            <div class="rowHint">Chạm đúp để bật</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="doubleTapActivate" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">FAKE TOUCH TRAIL</div>
+                            <div class="rowHint">Vệt chạm giả</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="fakeTouchTrail" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">MASK AS LEGIT TOUCH</div>
+                            <div class="rowHint">Giả lập chạm thật</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="maskLegitTouch" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="rangeRow">
+                        <div class="rangeHeader">
+                            <div class="rowLabel">FAKE TOUCH DELAY</div>
+                            <div class="rangeValue" id="fakeTouchDelayVal">14</div>
+                        </div>
+                        <input type="range" id="fakeTouchDelay" min="4" max="40" step="1" value="14">
+                    </div>
+                </div>
+            </div>
+
+            <div class="section" data-section="dpi-battery">
+                <div class="sectionHeader">
+                    <div class="sectionTitle">DPI BATTERY</div>
+                    <div class="sectionArrow">▼</div>
+                </div>
+                <div class="sectionBody">
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">REDUCE ON BATTERY</div>
+                            <div class="rowHint">Giảm tải khi dùng pin</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="reduceOnBattery" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="rangeRow">
+                        <div class="rangeHeader">
+                            <div class="rowLabel">SCAN STEP ON BATTERY</div>
+                            <div class="rangeValue" id="scanStepBatteryVal">4</div>
+                        </div>
+                        <input type="range" id="scanStepBattery" min="1" max="8" step="1" value="4">
+                    </div>
+                    <div class="rangeRow">
+                        <div class="rangeHeader">
+                            <div class="rowLabel">FOV ON BATTERY</div>
+                            <div class="rangeValue" id="fovBatteryVal">160</div>
+                        </div>
+                        <input type="range" id="fovBattery" min="40" max="400" step="5" value="160">
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ========== TAB: MOVE ========== -->
+        <div class="tab-content" data-tab="movement" style="display:none;">
+
+            <div class="section" data-section="move-core">
+                <div class="sectionHeader">
+                    <div class="sectionTitle">MOVEMENT CORE</div>
+                    <div class="sectionArrow">▼</div>
+                </div>
+                <div class="sectionBody">
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">SPEED HACK</div>
+                            <div class="rowHint">Tăng tốc di chuyển</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="speedHack">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="rangeRow">
+                        <div class="rangeHeader">
+                            <div class="rowLabel">SPEED MULTIPLIER</div>
+                            <div class="rangeValue" id="speedMultiplierVal">1.5</div>
+                        </div>
+                        <input type="range" id="speedMultiplier" min="1.0" max="5.0" step="0.1" value="1.5">
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">FLY HACK</div>
+                            <div class="rowHint">Bay trên không</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="flyHack">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">JUMP HACK</div>
+                            <div class="rowHint">Nhảy cao</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="jumpHack">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="rangeRow">
+                        <div class="rangeHeader">
+                            <div class="rowLabel">JUMP MULTIPLIER</div>
+                            <div class="rangeValue" id="jumpMultiplierVal">2.0</div>
+                        </div>
+                        <input type="range" id="jumpMultiplier" min="1.0" max="5.0" step="0.1" value="2.0">
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">NO CLIP</div>
+                            <div class="rowHint">Xuyên vật thể</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="noClip">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">GOD MODE</div>
+                            <div class="rowHint">Bất tử</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="godMode">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section" data-section="move-adv">
+                <div class="sectionHeader">
+                    <div class="sectionTitle">MOVEMENT ADVANCED</div>
+                    <div class="sectionArrow">▼</div>
+                </div>
+                <div class="sectionBody">
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">TELEPORT</div>
+                            <div class="rowHint">Dịch chuyển tức thời</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="teleport">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">AUTO STRAFE</div>
+                            <div class="rowHint">Tự né đạn</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="autoStrafe">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">BUNNY HOP</div>
+                            <div class="rowHint">Nhảy liên tục</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="bunnyHop">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">FAST LAND</div>
+                            <div class="rowHint">Tiếp đất nhanh</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="fastLand">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">SLIDE BOOST</div>
+                            <div class="rowHint">Tăng tốc trượt</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="slideBoost">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ========== TAB: TRIGGER ========== -->
+        <div class="tab-content" data-tab="trigger" style="display:none;">
+
+            <div class="section" data-section="trigger-core">
+                <div class="sectionHeader">
+                    <div class="sectionTitle">TRIGGER CORE</div>
+                    <div class="sectionArrow">▼</div>
+                </div>
+                <div class="sectionBody">
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">AUTO FIRE</div>
+                            <div class="rowHint">Tự bắn khi có mục tiêu</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="autoFire">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">TRIGGER BOT</div>
+                            <div class="rowHint">Bắn khi tâm chạm địch</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="triggerBot">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="rangeRow">
+                        <div class="rangeHeader">
+                            <div class="rowLabel">TRIGGER DELAY MS</div>
+                            <div class="rangeValue" id="triggerDelayVal">3</div>
+                        </div>
+                        <input type="range" id="triggerDelay" min="0" max="200" step="1" value="3">
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">AUTO SCOPE</div>
+                            <div class="rowHint">Tự ngắm</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="autoScope">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">AUTO RELOAD</div>
+                            <div class="rowHint">Tự nạp đạn</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="autoReload" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">AUTO SWITCH</div>
+                            <div class="rowHint">Tự đổi súng</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="autoSwitch">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section" data-section="trigger-adv">
+                <div class="sectionHeader">
+                    <div class="sectionTitle">TRIGGER ADVANCED</div>
+                    <div class="sectionArrow">▼</div>
+                </div>
+                <div class="sectionBody">
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">BURST FIRE</div>
+                            <div class="rowHint">Bắn theo loạt</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="burstFire">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="rangeRow">
+                        <div class="rangeHeader">
+                            <div class="rowLabel">BURST COUNT</div>
+                            <div class="rangeValue" id="burstCountVal">3</div>
+                        </div>
+                        <input type="range" id="burstCount" min="1" max="10" step="1" value="3">
+                    </div>
+                    <div class="rangeRow">
+                        <div class="rangeHeader">
+                            <div class="rowLabel">BURST DELAY</div>
+                            <div class="rangeValue" id="burstDelayVal">50</div>
+                        </div>
+                        <input type="range" id="burstDelay" min="10" max="500" step="10" value="50">
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">ONE TAP</div>
+                            <div class="rowHint">Một chạm một viên</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="oneTap">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">HEADSHOT ONLY</div>
+                            <div class="rowHint">Chỉ bắn đầu</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="headshotOnly">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">SMART TRIGGER</div>
+                            <div class="rowHint">Kích hoạt thông minh</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="smartTrigger" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ========== TAB: MISC ========== -->
+        <div class="tab-content" data-tab="misc" style="display:none;">
+
+            <div class="section" data-section="misc-anti">
+                <div class="sectionHeader">
+                    <div class="sectionTitle">ANTI BAN</div>
+                    <div class="sectionArrow">▼</div>
+                </div>
+                <div class="sectionBody">
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">ANTI BAN</div>
+                            <div class="rowHint">Chống phát hiện</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="antiBan" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="selectRow">
+                        <div class="rowLabel">ANTI BAN MODE</div>
+                        <select id="antiBanMode">
+                            <option value="stealth" selected>STEALTH</option>
+                            <option value="aggressive">AGGRESSIVE</option>
+                            <option value="paranoid">PARANOID</option>
+                            <option value="off">OFF</option>
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">RANDOMIZE SCAN</div>
+                            <div class="rowHint">Ngẫu nhiên vùng quét</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="randomizeScan" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">SPOOF DEVICE</div>
+                            <div class="rowHint">Giả thiết bị</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="spoofDevice" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">SPOOF LOCATION</div>
+                            <div class="rowHint">Giả vị trí</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="spoofLocation">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section" data-section="misc-game">
+                <div class="sectionHeader">
+                    <div class="sectionTitle">GAME OPTIMIZE</div>
+                    <div class="sectionArrow">▼</div>
+                </div>
+                <div class="sectionBody">
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">GAME OPTIMIZE</div>
+                            <div class="rowHint">Tối ưu game</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="gameOptimize" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">REDUCE MEMORY</div>
+                            <div class="rowHint">Giảm bộ nhớ</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="reduceMemory" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">DYNAMIC QUALITY</div>
+                            <div class="rowHint">Chất lượng động</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="dynamicQuality" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">NETWORK OPTIMIZE</div>
+                            <div class="rowHint">Tối ưu mạng</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="networkOptimize" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="rangeRow">
+                        <div class="rangeHeader">
+                            <div class="rowLabel">GC TRIGGER INTERVAL</div>
+                            <div class="rangeValue" id="gcIntervalVal">120000</div>
+                        </div>
+                        <input type="range" id="gcInterval" min="10000" max="300000" step="10000" value="120000">
+                    </div>
+                </div>
+            </div>
+
+            <div class="section" data-section="misc-ai">
+                <div class="sectionHeader">
+                    <div class="sectionTitle">AI LEARNING</div>
+                    <div class="sectionArrow">▼</div>
+                </div>
+                <div class="sectionBody">
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">AI OPTIMIZE FPS</div>
+                            <div class="rowHint">AI tối ưu FPS</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="aiOptimizeFps" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">AI OPTIMIZE ACCURACY</div>
+                            <div class="rowHint">AI tối ưu chính xác</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="aiOptimizeAccuracy" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">AI OPTIMIZE SMOOTH</div>
+                            <div class="rowHint">AI tối ưu mượt</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="aiOptimizeSmooth" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="rangeRow">
+                        <div class="rangeHeader">
+                            <div class="rowLabel">AI LEARNING RATE</div>
+                            <div class="rangeValue" id="aiLearningRateVal">0.008</div>
+                        </div>
+                        <input type="range" id="aiLearningRate" min="0.001" max="0.050" step="0.001" value="0.008">
+                    </div>
+                    <div class="rangeRow">
+                        <div class="rangeHeader">
+                            <div class="rowLabel">FPS TARGET</div>
+                            <div class="rangeValue" id="fpsTargetVal">50</div>
+                        </div>
+                        <input type="range" id="fpsTarget" min="30" max="120" step="5" value="50">
+                    </div>
+                </div>
+            </div>
+
+            <div class="section" data-section="misc-extra">
+                <div class="sectionHeader">
+                    <div class="sectionTitle">EXTRA</div>
+                    <div class="sectionArrow">▼</div>
+                </div>
+                <div class="sectionBody">
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">AUTO PLAY</div>
+                            <div class="rowHint">Tự chơi</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="autoPlay">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">AUTO LOOT</div>
+                            <div class="rowHint">Tự nhặt đồ</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="autoLoot">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">AUTO HEAL</div>
+                            <div class="rowHint">Tự hồi máu</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="autoHeal">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">AUTO REVIVE</div>
+                            <div class="rowHint">Tự hồi sinh</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="autoRevive">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">AUTO EMOTE</div>
+                            <div class="rowHint">Tự biểu cảm</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="autoEmote">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ========== TAB: SYSTEM ========== -->
+        <div class="tab-content" data-tab="system" style="display:none;">
+
+            <div class="section" data-section="sys-info">
+                <div class="sectionHeader">
+                    <div class="sectionTitle">SYSTEM INFO</div>
+                    <div class="sectionArrow">▼</div>
+                </div>
+                <div class="sectionBody">
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">ADMIN</div>
+                            <div class="rowHint">phongios</div>
+                        </div>
+                        <div class="rangeValue">PHONGIOS</div>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">VERSION</div>
+                            <div class="rowHint">phiên bản menu</div>
+                        </div>
+                        <div class="rangeValue">v1.0.0</div>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">PLATFORM</div>
+                            <div class="rowHint">nền tảng hiện tại</div>
+                        </div>
+                        <div class="rangeValue" id="sysPlatform">--</div>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">PACKAGE</div>
+                            <div class="rowHint">gói game</div>
+                        </div>
+                        <div class="rangeValue" id="sysPackage">com.dts.freefireth</div>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">SCREEN</div>
+                            <div class="rowHint">độ phân giải</div>
+                        </div>
+                        <div class="rangeValue" id="sysScreen">--</div>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">UPTIME</div>
+                            <div class="rowHint">thời gian chạy</div>
+                        </div>
+                        <div class="rangeValue" id="sysUptime">00:00:00</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section" data-section="sys-actions">
+                <div class="sectionHeader">
+                    <div class="sectionTitle">SYSTEM ACTIONS</div>
+                    <div class="sectionArrow">▼</div>
+                </div>
+                <div class="sectionBody">
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">RESET CONFIG</div>
+                            <div class="rowHint">Đặt lại toàn bộ cài đặt</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="resetConfig">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">SAVE CONFIG</div>
+                            <div class="rowHint">Lưu cài đặt hiện tại</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="saveConfig">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">LOAD CONFIG</div>
+                            <div class="rowHint">Tải cài đặt đã lưu</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="loadConfig">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">EXPORT CONFIG</div>
+                            <div class="rowHint">Xuất cấu hình</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="exportConfig">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">IMPORT CONFIG</div>
+                            <div class="rowHint">Nhập cấu hình</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="importConfig">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section" data-section="sys-theme">
+                <div class="sectionHeader">
+                    <div class="sectionTitle">THEME</div>
+                    <div class="sectionArrow">▼</div>
+                </div>
+                <div class="sectionBody">
+                    <div class="selectRow">
+                        <div class="rowLabel">THEME COLOR</div>
+                        <select id="themeColor">
+                            <option value="cyan" selected>CYAN</option>
+                            <option value="magenta">MAGENTA</option>
+                            <option value="green">GREEN</option>
+                            <option value="orange">ORANGE</option>
+                            <option value="purple">PURPLE</option>
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">ANIMATIONS</div>
+                            <div class="rowHint">Hiệu ứng động</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="animations" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">SOUND FX</div>
+                            <div class="rowHint">Âm thanh</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="soundFx">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">VIBRATION</div>
+                            <div class="rowHint">Rung phản hồi</div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="vibration" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section" data-section="sys-about">
+                <div class="sectionHeader">
+                    <div class="sectionTitle">ABOUT</div>
+                    <div class="sectionArrow">▼</div>
+                </div>
+                <div class="sectionBody">
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">PHONGIOS FF MENU</div>
+                            <div class="rowHint">được phát triển bởi admin phongios</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">SUPPORT</div>
+                            <div class="rowHint">liên hệ admin để được hỗ trợ</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="rowLeft">
+                            <div class="rowLabel">DISCLAIMER</div>
+                            <div class="rowHint">chỉ dùng cho mục đích học tập</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ========== BOTTOM BAR ========== -->
+    <div id="bottombar">
+        <div id="statusText">READY</div>
+        <div id="fpsText">FPS 60</div>
+    </div>
+
+    <!-- ========== FAB ========== -->
+    <div id="fab">⚡</div>
+
+    <!-- ========== WATERMARK ========== -->
+    <div id="watermark">PHONGIOS • FF MENU • v1.0.0</div>
+
+</div>
+
+<script>
+/* ============================================================
+   PHONGIOS FF MENU — RUNTIME
+   admin: phongios
+   ============================================================ */
+
+(function () {
+    'use strict';
+
+    /* --------------------------------------------------------
+       STATE
+       -------------------------------------------------------- */
+    const STATE = {
+        admin: 'phongios',
+        version: '1.0.0',
+        platform: 'unknown',
+        packageName: 'com.dts.freefireth',
+        screenW: 0,
+        screenH: 0,
+        bootTime: Date.now(),
+        frameCount: 0,
+        fps: 60,
+        lastFpsTime: performance.now(),
+        activeTab: 'aim',
+        config: {},
+        toggles: {},
+        sliders: {},
+        selects: {},
+        toastQueue: [],
+        soundEnabled: false,
+        vibrationEnabled: true,
+        animationsEnabled: true,
+        theme: 'cyan'
+    };
+
+    /* --------------------------------------------------------
+       UTIL
+       -------------------------------------------------------- */
+    function $(id) { return document.getElementById(id); }
+    function $$(sel) { return document.querySelectorAll(sel); }
+
+    function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+    function fmtTime(ms) {
+        const s = Math.floor(ms / 1000);
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const sec = s % 60;
+        return pad(h) + ':' + pad(m) + ':' + pad(sec);
+    }
+
+    function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+    function nowStamp() {
+        const d = new Date();
+        return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+    }
+
+    function dateStamp() {
+        const d = new Date();
+        return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear();
+    }
+
+    /* --------------------------------------------------------
+       CLOCK — cập nhật giờ mỗi giây
+       -------------------------------------------------------- */
+    function tickClock() {
+        $('clockTime').textContent = nowStamp();
+        $('clockDate').textContent = dateStamp();
+        $('sysUptime').textContent = fmtTime(Date.now() - STATE.bootTime);
+    }
+
+    setInterval(tickClock, 1000);
+    tickClock();
+
+    /* --------------------------------------------------------
+       TOAST — thông báo bật/tắt đầy đủ
+       -------------------------------------------------------- */
+    function toast(message, kind) {
+        const wrap = $('toastWrap');
+        const el = document.createElement('div');
+        el.className = 'toast ' + (kind || 'on');
+        el.textContent = message;
+        wrap.appendChild(el);
+        setTimeout(function () {
+            if (el.parentNode) el.parentNode.removeChild(el);
+        }, 2600);
+    }
+
+    /* --------------------------------------------------------
+       VIBRATE
+       -------------------------------------------------------- */
+    function vibrate(ms) {
+        if (!STATE.vibrationEnabled) return;
+        if (navigator.vibrate) {
+            try { navigator.vibrate(ms || 20); } catch (e) {}
+        }
+    }
+
+    /* --------------------------------------------------------
+       BEEP — âm thanh nhỏ khi bật/tắt
+       -------------------------------------------------------- */
+    let audioCtx = null;
+    function beep(freq, dur) {
+        if (!STATE.soundEnabled) return;
+        try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.frequency.value = freq || 880;
+            o.type = 'sine';
+            g.gain.value = 0.05;
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start();
+            o.stop(audioCtx.currentTime + (dur || 0.06));
+        } catch (e) {}
+    }
+
+    /* --------------------------------------------------------
+       TOGGLE HANDLER — đăng ký tất cả switch
+       -------------------------------------------------------- */
+    function wireToggle(id, label, onMsg, offMsg) {
+        const el = $(id);
+        if (!el) return;
+        STATE.toggles[id] = el.checked;
+        el.addEventListener('change', function () {
+            STATE.toggles[id] = el.checked;
+            const msg = el.checked
+                ? (onMsg || ('✓ ' + label + ' ON'))
+                : (offMsg || ('✗ ' + label + ' OFF'));
+            toast(msg, el.checked ? 'on' : 'off');
+            beep(el.checked ? 920 : 420, 0.05);
+            vibrate(el.checked ? 25 : 12);
+        });
+    }
+
+    /* --------------------------------------------------------
+       SLIDER HANDLER — đăng ký tất cả range
+       -------------------------------------------------------- */
+    function wireSlider(id, valId, label, formatter) {
+        const el = $(id);
+        const out = $(valId);
+        if (!el || !out) return;
+        const fmt = formatter || function (v) { return v; };
+        function update() {
+            out.textContent = fmt(el.value);
+            STATE.sliders[id] = parseFloat(el.value);
+        }
+        el.addEventListener('input', update);
+        el.addEventListener('change', function () {
+            toast('⚙ ' + label + ' = ' + fmt(el.value), 'warn');
+            vibrate(10);
+        });
+        STATE.sliders[id] = parseFloat(el.value);
+        update();
+    }
+
+    /* --------------------------------------------------------
+       SELECT HANDLER
+       -------------------------------------------------------- */
+    function wireSelect(id, label) {
+        const el = $(id);
+        if (!el) return;
+        STATE.selects[id] = el.value;
+        el.addEventListener('change', function () {
+            STATE.selects[id] = el.value;
+            toast('▸ ' + label + ' → ' + el.value.toUpperCase(), 'on');
+            vibrate(15);
+            beep(760, 0.05);
+        });
+    }
+
+    /* --------------------------------------------------------
+       WIRE ALL TOGGLES — AIM
+       -------------------------------------------------------- */
+    wireToggle('aimlock', 'AIMLOCK', '✓ AIMLOCK ON — khóa mục tiêu', '✗ AIMLOCK OFF');
+    wireToggle('aimassist', 'AIM ASSIST', '✓ AIM ASSIST ON', '✗ AIM ASSIST OFF');
+    wireToggle('headPriority', 'HEAD PRIORITY', '✓ Ưu tiên đầu ON', '✗ Ưu tiên đầu OFF');
+    wireToggle('nearestEnemy', 'NEAREST ENEMY', '✓ Chọn địch gần ON', '✗ Chọn địch gần OFF');
+    wireToggle('visibleCheck', 'VISIBLE CHECK', '✓ Chỉ địch thấy được ON', '✗ Kiểm tra hiển thị OFF');
+    wireToggle('knockedCheck', 'KNOCKED CHECK', '✓ Bỏ qua địch hạ ON', '✗ Kiểm tra hạ OFF');
+    wireToggle('prediction', 'PREDICTION', '✓ Dự đoán ON', '✗ Dự đoán OFF');
+    wireToggle('kalmanFilter', 'KALMAN FILTER', '✓ Kalman ON', '✗ Kalman OFF');
+    wireToggle('randomBone', 'RANDOM BONE', '✓ Random bộ phận ON', '✗ Random bộ phận OFF');
+    wireToggle('humanMode', 'HUMAN MODE', '✓ Chế độ người ON', '✗ Chế độ người OFF');
+    wireToggle('autoActivate', 'AUTO ACTIVATE', '✓ Tự bật ON', '✗ Tự bật OFF');
+    wireToggle('drawFov', 'DRAW FOV', '✓ Vẽ FOV ON', '✗ Vẽ FOV OFF');
+    wireToggle('drawCrosshair', 'DRAW CROSSHAIR', '✓ Vẽ tâm ngắm ON', '✗ Vẽ tâm ngắm OFF');
+
+    /* WIRE ALL TOGGLES — VISUAL */
+    wireToggle('espBox', 'ESP BOX', '✓ ESP BOX ON', '✗ ESP BOX OFF');
+    wireToggle('espLine', 'ESP LINE', '✓ ESP LINE ON', '✗ ESP LINE OFF');
+    wireToggle('espHealth', 'ESP HEALTH', '✓ ESP HEALTH ON', '✗ ESP HEALTH OFF');
+    wireToggle('espName', 'ESP NAME', '✓ ESP NAME ON', '✗ ESP NAME OFF');
+    wireToggle('espDistance', 'ESP DISTANCE', '✓ ESP DISTANCE ON', '✗ ESP DISTANCE OFF');
+    wireToggle('espSkeleton', 'ESP SKELETON', '✓ ESP SKELETON ON', '✗ ESP SKELETON OFF');
+    wireToggle('espHeadCircle', 'ESP HEAD CIRCLE', '✓ ESP HEAD CIRCLE ON', '✗ ESP HEAD CIRCLE OFF');
+    wireToggle('noRecoil', 'NO RECOIL', '✓ KHÔNG GIẬT ON', '✗ KHÔNG GIẬT OFF');
+    wireToggle('noSpread', 'NO SPREAD', '✓ KHÔNG TẢN ĐẠN ON', '✗ KHÔNG TẢN ĐẠN OFF');
+    wireToggle('noFlash', 'NO FLASH', '✓ KHÔNG CHỚP SÁNG ON', '✗ KHÔNG CHỚP SÁNG OFF');
+    wireToggle('noShake', 'NO SHAKE', '✓ KHÔNG RUNG ON', '✗ KHÔNG RUNG OFF');
+    wireToggle('brightEnemy', 'BRIGHT ENEMY', '✓ LÀM SÁNG ĐỊCH ON', '✗ LÀM SÁNG ĐỊCH OFF');
+    wireToggle('wallHack', 'WALL HACK', '✓ WALL HACK ON', '✗ WALL HACK OFF');
+    wireToggle('wireframe', 'WIREFRAME', '✓ WIREFRAME ON', '✗ WIREFRAME OFF');
+
+    /* WIRE ALL TOGGLES — DPI */
+    wireToggle('dpiSupport', 'DPI SUPPORT', '✓ DPI SUPPORT ON', '✗ DPI SUPPORT OFF');
+    wireToggle('antiShake', 'ANTI SHAKE', '✓ CHỐNG RUNG ON', '✗ CHỐNG RUNG OFF');
+    wireToggle('touchEmulation', 'TOUCH EMULATION', '✓ MÔ PHỎNG CHẠM ON', '✗ MÔ PHỎNG CHẠM OFF');
+    wireToggle('gyroAssist', 'GYRO ASSIST', '✓ HỖ TRỢ CON QUAY ON', '✗ HỖ TRỢ CON QUAY OFF');
+    wireToggle('doubleTapActivate', 'DOUBLE TAP', '✓ CHẠM ĐÚP BẬT ON', '✗ CHẠM ĐÚP BẬT OFF');
+    wireToggle('fakeTouchTrail', 'FAKE TOUCH TRAIL', '✓ VỆT CHẠM GIẢ ON', '✗ VỆT CHẠM GIẢ OFF');
+    wireToggle('maskLegitTouch', 'MASK LEGIT TOUCH', '✓ GIẢ CHẠM THẬT ON', '✗ GIẢ CHẠM THẬT OFF');
+    wireToggle('reduceOnBattery', 'REDUCE ON BATTERY', '✓ GIẢM TẢI PIN ON', '✗ GIẢM TẢI PIN OFF');
+
+    /* WIRE ALL TOGGLES — MOVE */
+    wireToggle('speedHack', 'SPEED HACK', '✓ SPEED HACK ON', '✗ SPEED HACK OFF');
+    wireToggle('flyHack', 'FLY HACK', '✓ FLY HACK ON', '✗ FLY HACK OFF');
+    wireToggle('jumpHack', 'JUMP HACK', '✓ JUMP HACK ON', '✗ JUMP HACK OFF');
+    wireToggle('noClip', 'NO CLIP', '✓ NO CLIP ON', '✗ NO CLIP OFF');
+    wireToggle('godMode', 'GOD MODE', '✓ GOD MODE ON', '✗ GOD MODE OFF');
+    wireToggle('teleport', 'TELEPORT', '✓ TELEPORT ON', '✗ TELEPORT OFF');
+    wireToggle('autoStrafe', 'AUTO STRAFE', '✓ AUTO STRAFE ON', '✗ AUTO STRAFE OFF');
+    wireToggle('bunnyHop', 'BUNNY HOP', '✓ BUNNY HOP ON', '✗ BUNNY HOP OFF');
+    wireToggle('fastLand', 'FAST LAND', '✓ FAST LAND ON', '✗ FAST LAND OFF');
+    wireToggle('slideBoost', 'SLIDE BOOST', '✓ SLIDE BOOST ON', '✗ SLIDE BOOST OFF');
+
+    /* WIRE ALL TOGGLES — TRIGGER */
+    wireToggle('autoFire', 'AUTO FIRE', '✓ AUTO FIRE ON', '✗ AUTO FIRE OFF');
+    wireToggle('triggerBot', 'TRIGGER BOT', '✓ TRIGGER BOT ON', '✗ TRIGGER BOT OFF');
+    wireToggle('autoScope', 'AUTO SCOPE', '✓ AUTO SCOPE ON', '✗ AUTO SCOPE OFF');
+    wireToggle('autoReload', 'AUTO RELOAD', '✓ AUTO RELOAD ON', '✗ AUTO RELOAD OFF');
+    wireToggle('autoSwitch', 'AUTO SWITCH', '✓ AUTO SWITCH ON', '✗ AUTO SWITCH OFF');
+    wireToggle('burstFire', 'BURST FIRE', '✓ BURST FIRE ON', '✗ BURST FIRE OFF');
+    wireToggle('oneTap', 'ONE TAP', '✓ ONE TAP ON', '✗ ONE TAP OFF');
+    wireToggle('headshotOnly', 'HEADSHOT ONLY', '✓ CHỈ BẮN ĐẦU ON', '✗ CHỈ BẮN ĐẦU OFF');
+    wireToggle('smartTrigger', 'SMART TRIGGER', '✓ SMART TRIGGER ON', '✗ SMART TRIGGER OFF');
+
+    /* WIRE ALL TOGGLES — MISC */
+    wireToggle('antiBan', 'ANTI BAN', '✓ ANTI BAN ON', '✗ ANTI BAN OFF');
+    wireToggle('randomizeScan', 'RANDOMIZE SCAN', '✓ NGẪU NHIÊN QUÉT ON', '✗ NGẪU NHIÊN QUÉT OFF');
+    wireToggle('spoofDevice', 'SPOOF DEVICE', '✓ GIẢ THIẾT BỊ ON', '✗ GIẢ THIẾT BỊ OFF');
+    wireToggle('spoofLocation', 'SPOOF LOCATION', '✓ GIẢ VỊ TRÍ ON', '✗ GIẢ VỊ TRÍ OFF');
+    wireToggle('gameOptimize', 'GAME OPTIMIZE', '✓ TỐI ƯU GAME ON', '✗ TỐI ƯU GAME OFF');
+    wireToggle('reduceMemory', 'REDUCE MEMORY', '✓ GIẢM BỘ NHỚ ON', '✗ GIẢM BỘ NHỚ OFF');
+    wireToggle('dynamicQuality', 'DYNAMIC QUALITY', '✓ CHẤT LƯỢNG ĐỘNG ON', '✗ CHẤT LƯỢNG ĐỘNG OFF');
+    wireToggle('networkOptimize', 'NETWORK OPTIMIZE', '✓ TỐI ƯU MẠNG ON', '✗ TỐI ƯU MẠNG OFF');
+    wireToggle('aiOptimizeFps', 'AI OPTIMIZE FPS', '✓ AI FPS ON', '✗ AI FPS OFF');
+    wireToggle('aiOptimizeAccuracy', 'AI OPTIMIZE ACCURACY', '✓ AI CHÍNH XÁC ON', '✗ AI CHÍNH XÁC OFF');
+    wireToggle('aiOptimizeSmooth', 'AI OPTIMIZE SMOOTH', '✓ AI MƯỢT ON', '✗ AI MƯỢT OFF');
+    wireToggle('autoPlay', 'AUTO PLAY', '✓ AUTO PLAY ON', '✗ AUTO PLAY OFF');
+    wireToggle('autoLoot', 'AUTO LOOT', '✓ AUTO LOOT ON', '✗ AUTO LOOT OFF');
+    wireToggle('autoHeal', 'AUTO HEAL', '✓ AUTO HEAL ON', '✗ AUTO HEAL OFF');
+    wireToggle('autoRevive', 'AUTO REVIVE', '✓ AUTO REVIVE ON', '✗ AUTO REVIVE OFF');
+    wireToggle('autoEmote', 'AUTO EMOTE', '✓ AUTO EMOTE ON', '✗ AUTO EMOTE OFF');
+
+    /* WIRE ALL TOGGLES — SYSTEM */
+    wireToggle('resetConfig', 'RESET CONFIG', '✓ ĐẶT LẠI CẤU HÌNH', '✗ HỦY ĐẶT LẠI');
+    wireToggle('saveConfig', 'SAVE CONFIG', '✓ LƯU CẤU HÌNH', '✗ KHÔNG LƯU');
+    wireToggle('loadConfig', 'LOAD CONFIG', '✓ TẢI CẤU HÌNH', '✗ KHÔNG TẢI');
+    wireToggle('exportConfig', 'EXPORT CONFIG', '✓ XUẤT CẤU HÌNH', '✗ KHÔNG XUẤT');
+    wireToggle('importConfig', 'IMPORT CONFIG', '✓ NHẬP CẤU HÌNH', '✗ KHÔNG NHẬP');
+    wireToggle('animations', 'ANIMATIONS', '✓ HIỆU ỨNG ON', '✗ HIỆU ỨNG OFF');
+    wireToggle('soundFx', 'SOUND FX', '✓ ÂM THANH ON', '✗ ÂM THANH OFF');
+    wireToggle('vibration', 'VIBRATION', '✓ RUNG ON', '✗ RUNG OFF');
+
+    /* --------------------------------------------------------
+       WIRE ALL SLIDERS
+       -------------------------------------------------------- */
+    wireSlider('aimSmooth', 'aimSmoothVal', 'AIM SMOOTH', function (v) { return parseFloat(v).toFixed(2); });
+    wireSlider('aimStrength', 'aimStrengthVal', 'AIM STRENGTH', function (v) { return parseFloat(v).toFixed(2); });
+    wireSlider('aimSpeed', 'aimSpeedVal', 'AIM SPEED', function (v) { return parseFloat(v).toFixed(2); });
+    wireSlider('aimOffsetY', 'aimOffsetYVal', 'AIM OFFSET Y');
+    wireSlider('fovRadius', 'fovRadiusVal', 'FOV RADIUS');
+    wireSlider('maxSnap', 'maxSnapVal', 'MAX SNAP');
+    wireSlider('scanRadius', 'scanRadiusVal', 'SCAN RADIUS');
+    wireSlider('scanStep', 'scanStepVal', 'SCAN STEP');
+    wireSlider('predictionFactor', 'predictionFactorVal', 'PREDICTION', function (v) { return parseFloat(v).toFixed(2); });
+    wireSlider('randomBoneRange', 'randomBoneRangeVal', 'RANDOM BONE RANGE');
+    wireSlider('espOpacity', 'espOpacityVal', 'ESP OPACITY', function (v) { return parseFloat(v).toFixed(2); });
+    wireSlider('espThickness', 'espThicknessVal', 'ESP THICKNESS');
+    wireSlider('antiShake', 'antiShakeVal', 'ANTI SHAKE', function (v) { return parseFloat(v).toFixed(2); });
+    wireSlider('recoilReduction', 'recoilReductionVal', 'RECOIL REDUCTION', function (v) { return parseFloat(v).toFixed(2); });
+    wireSlider('verticalPull', 'verticalPullVal', 'VERTICAL PULL', function (v) { return parseFloat(v).toFixed(2); });
+    wireSlider('fakeTouchDelay', 'fakeTouchDelayVal', 'FAKE TOUCH DELAY');
+    wireSlider('scanStepBattery', 'scanStepBatteryVal', 'SCAN STEP BATTERY');
+    wireSlider('fovBattery', 'fovBatteryVal', 'FOV BATTERY');
+    wireSlider('speedMultiplier', 'speedMultiplierVal', 'SPEED MULT', function (v) { return parseFloat(v).toFixed(1); });
+    wireSlider('jumpMultiplier', 'jumpMultiplierVal', 'JUMP MULT', function (v) { return parseFloat(v).toFixed(1); });
+    wireSlider('triggerDelay', 'triggerDelayVal', 'TRIGGER DELAY');
+    wireSlider('burstCount', 'burstCountVal', 'BURST COUNT');
+    wireSlider('burstDelay', 'burstDelayVal', 'BURST DELAY');
+    wireSlider('gcInterval', 'gcIntervalVal', 'GC INTERVAL');
+    wireSlider('aiLearningRate', 'aiLearningRateVal', 'AI LR', function (v) { return parseFloat(v).toFixed(3); });
+    wireSlider('fpsTarget', 'fpsTargetVal', 'FPS TARGET');
+
+    /* --------------------------------------------------------
+       WIRE ALL SELECTS
+       -------------------------------------------------------- */
+    wireSelect('aimBone', 'AIM BONE');
+    wireSelect('predictionMode', 'PREDICTION MODE');
+    wireSelect('espColor', 'ESP COLOR');
+    wireSelect('antiBanMode', 'ANTI BAN MODE');
+    wireSelect('themeColor', 'THEME COLOR');
+
+    /* --------------------------------------------------------
+       SECTION COLLAPSE
+       -------------------------------------------------------- */
+    $$('.sectionHeader').forEach(function (h) {
+        h.addEventListener('click', function () {
+            const sec = h.parentElement;
+            sec.classList.toggle('collapsed');
+            vibrate(8);
+        });
+    });
+
+    /* --------------------------------------------------------
+       TAB SWITCH
+       -------------------------------------------------------- */
+    $$('.tab').forEach(function (t) {
+        t.addEventListener('click', function () {
+            const target = t.getAttribute('data-tab');
+            STATE.activeTab = target;
+            $$('.tab').forEach(function (x) { x.classList.remove('active'); });
+            t.classList.add('active');
+            $$('.tab-content').forEach(function (c) {
+                c.style.display = (c.getAttribute('data-tab') === target) ? '' : 'none';
+            });
+            vibrate(12);
+            beep(680, 0.04);
+            toast('▸ TAB ' + target.toUpperCase(), 'on');
+        });
+    });
+
+    /* --------------------------------------------------------
+       PLATFORM DETECT
+       -------------------------------------------------------- */
+    (function detectPlatform() {
+        const ua = navigator.userAgent || '';
+        let p = 'unknown';
+        if (/android/i.test(ua)) p = 'android';
+        else if (/iphone|ipad|ipod/i.test(ua)) p = 'ios';
+        else p = 'pc';
+        STATE.platform = p;
+        STATE.screenW = window.innerWidth || 0;
+        STATE.screenH = window.innerHeight || 0;
+        const sp = $('sysPlatform');
+        const ss = $('sysScreen');
+        if (sp) sp.textContent = p.toUpperCase();
+        if (ss) ss.textContent = STATE.screenW + 'x' + STATE.screenH;
+    })();
+
+    /* --------------------------------------------------------
+       FPS COUNTER
+       -------------------------------------------------------- */
+    function loop() {
+        STATE.frameCount++;
+        requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+
+    setInterval(function () {
+        const now = performance.now();
+        const dt = (now - STATE.lastFpsTime) / 1000;
+        if (dt > 0) STATE.fps = Math.round(STATE.frameCount / dt);
+        STATE.frameCount = 0;
+        STATE.lastFpsTime = now;
+        const ft = $('fpsText');
+        if (ft) ft.textContent = 'FPS ' + STATE.fps;
+    }, 1000);
+
+    /* --------------------------------------------------------
+       STATUS TEXT
+       -------------------------------------------------------- */
+    function refreshStatus() {
+        const activeCount = Object.keys(STATE.toggles).filter(function (k) {
+            return STATE.toggles[k] === true;
+        }).length;
+        const st = $('statusText');
+        if (st) st.textContent = 'ACTIVE ' + activeCount + ' | ' + STATE.platform.toUpperCase();
+    }
+    setInterval(refreshStatus, 1500);
+    refreshStatus();
+
+    /* --------------------------------------------------------
+       FAB — quick action
+       -------------------------------------------------------- */
+    $('fab').addEventListener('click', function () {
+        toast('⚡ PHONGIOS QUICK ACTION', 'warn');
+        vibrate(30);
+        beep(980, 0.08);
+        // toggle aimlock nhanh
+        const al = $('aimlock');
+        if (al) {
+            al.checked = !al.checked;
+            al.dispatchEvent(new Event('change'));
+        }
+    });
+
+    /* --------------------------------------------------------
+       BOOT TOAST
+       -------------------------------------------------------- */
+    setTimeout(function () {
+        toast('⚡ PHONGIOS FF MENU v' + STATE.version + ' — ADMIN PHONGIOS', 'on');
+    }, 400);
+
+    setTimeout(function () {
+        toast('▸ ' + STATE.platform.toUpperCase() + ' | ' + STATE.screenW + 'x' + STATE.screenH, 'warn');
+    }, 1400);
+
+    setTimeout(function () {
+        toast('✓ MENU READY — ' + Object.keys(STATE.toggles).length + ' TOGGLES LOADED', 'on');
+    }, 2400);
+
+    /* --------------------------------------------------------
+       EXPOSE STATE FOR DEBUG
+       -------------------------------------------------------- */
+    window.PHONGIOS_MENU = {
+        state: STATE,
+        toast: toast,
+        version: STATE.version,
+        admin: STATE.admin
+    };
+
+})();
+</script>
+
+</body>
+</html>
